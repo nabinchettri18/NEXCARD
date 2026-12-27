@@ -59,7 +59,7 @@ const cardProducts=[
  {id:'rupay-classic',name:'RuPay Virtual',network:'RuPay',price:299,balance:2500,currency:'INR',className:'rupay',desc:'INR RuPay virtual card concept.'},
  {id:'rupay-plus',name:'RuPay Plus',network:'RuPay',price:599,balance:5000,currency:'INR',className:'rupay',desc:'Enhanced RuPay virtual card concept.'}
 ];
-let wallet=25000, selectedNetwork='All', ownedCards=[];
+let selectedNetwork='All', ownedCards=[];
 function money(v,c){return c==='USD'?'</body></html>+Number(v).toFixed(2):'₹'+Number(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function networkMark(n){return n==='Mastercard'?'<span class="networklogo"><i></i><i></i></span>':n==='Visa'?'VISA':'RuPay'}
 function renderMarket(){
@@ -67,22 +67,19 @@ function renderMarket(){
  document.getElementById('marketGrid').innerHTML=list.map(p=>'<article class="marketcard"><div class="bankcard '+p.className+'"><div class="brandline"><span>NEXCARD</span><span>VIRTUAL</span></div><div class="chipshape"></div><div class="masked">•••• &nbsp; •••• &nbsp; •••• &nbsp; ••••</div><div class="cardtype">CREDENTIALS LOCKED UNTIL PURCHASE</div><div class="networkname">'+networkMark(p.network)+'</div></div><h3>'+p.name+'</h3><p>'+p.desc+'</p><div class="marketfoot"><span class="marketprice">'+money(p.price,'INR')+'<small>one-time demo price</small></span><span class="tag">'+p.network+'</span></div><button class="primary marketbuy" onclick="startPurchase(\''+p.id+'\')">Buy card</button></article>').join('');
 }
 function renderOwned(){
- document.getElementById('walletBalance').textContent=money(wallet,'INR');
  const total=ownedCards.filter(c=>c.currency==='INR').reduce((a,c)=>a+c.balance,0);
  document.getElementById('totalCardBalance').textContent=money(total,'INR')+(ownedCards.some(c=>c.currency==='USD')?' + USD cards':'');
  document.getElementById('ownedGrid').innerHTML=ownedCards.length?ownedCards.map(c=>'<article class="owned"><div class="bankcard '+c.className+'"><div class="brandline"><span>NEXCARD</span><span>ACTIVE · DEMO</span></div><div class="chipshape"></div><div class="masked">•••• &nbsp; •••• &nbsp; •••• &nbsp; '+c.last4+'</div><div class="networkname">'+networkMark(c.network)+'</div></div><h3>'+c.name+'</h3><div class="balance">'+money(c.balance,c.currency)+'</div><small>Available card balance · '+c.currency+'</small><div class="revealbox"><b>Demo card details</b><br>Card number: '+c.number+'<br>Expiry: '+c.expiry+'<br>CVV: '+c.cvv+'<br>Cardholder: NEXCARD DEMO USER<br><small>Fictional details only. Not valid for payments.</small></div></article>').join(''):'<div class="empty">You have not purchased any cards yet. Choose a card above to get started.</div>';
 }
 function startPurchase(id){
  const p=cardProducts.find(x=>x.id===id); if(!p)return;
- if(wallet<p.price){alert('Insufficient demo wallet balance.');return}
  document.getElementById('modalTitle').textContent='Confirm '+p.name;
- document.getElementById('modalText').textContent='Demo purchase price: '+money(p.price,'INR')+'. Your NEXCARD wallet balance will be reduced only after you confirm the simulated payment.';
+ document.getElementById('modalText').textContent='Demo purchase price: '+money(p.price,'INR')+'. Complete the simulated payment to reveal the purchased card details.';
  document.querySelector('.modal').insertAdjacentHTML('beforeend','<div class="paysteps" id="purchaseActions"><button class="primary" onclick="confirmDemoPayment(\''+p.id+'\')">Simulate successful payment</button><button class="secondary" onclick="closeModal()">Cancel</button></div>');
  document.getElementById('modal').classList.add('show');
 }
 function confirmDemoPayment(id){
- const p=cardProducts.find(x=>x.id===id);if(!p||wallet<p.price)return;
- wallet-=p.price;
+ const p=cardProducts.find(x=>x.id===id);if(!p)return;
  const last4=String(Math.floor(1000+Math.random()*9000));
  ownedCards.push({...p,last4,number:'0000 0000 0000 '+last4,expiry:'12/30',cvv:'000',status:'Active'});
  document.getElementById('purchaseActions')?.remove();
